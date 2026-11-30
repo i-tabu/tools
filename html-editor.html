@@ -13,7 +13,7 @@
   fetch(manifest, { cache: 'no-store', signal: controller.signal })
     .then(response => { if (!response.ok) throw new Error('Version unavailable'); return response.json(); })
     .then(({ version }) => {
-      if (!/^[a-f0-9]{16}$/.test(version) || version === '635d3d31ad5a55c9') return;
+      if (!/^[a-f0-9]{16}$/.test(version) || version === '365aec971eda55bd') return;
       const url = new URL(location.href);
       if (url.searchParams.get('v') === version) return;
       url.searchParams.set('v', version);
@@ -81,7 +81,7 @@
 </head>
 <body class="container py-4 dark-mode">
 
-  <div class="text-center position-relative mb-4">
+  <div class="d-flex flex-wrap justify-content-center gap-2 position-relative mb-4">
     
 
     <button id="copyButton" class="btn btn-info px-4 py-2 me-2 position-relative">Copy Code
@@ -94,6 +94,7 @@
 
     </button>
 
+    <button id="pasteButton" type="button" class="btn btn-info px-4 py-2">Paste Code</button>
 
 
     <button id="clearButton" class="btn btn-danger px-4 py-2 me-2">Clear</button>
@@ -103,6 +104,7 @@
 
     <button id="darkModeButton" class="btn btn-light px-4 py-2">Toggle Dark Mode</button>
   </div>
+  <p id="pasteStatus" class="text-center" role="status" aria-live="polite"></p>
 
   <div class="row g-4" id="editorPreviewRow">
     <!-- Left Pane -->
@@ -229,6 +231,29 @@
       editor.setOption('theme', darkMode ? 'dracula' : 'eclipse');
     });
 
+
+    document.getElementById('pasteButton').addEventListener('click', async function() {
+      const status = document.getElementById('pasteStatus');
+      status.textContent = '';
+      this.disabled = true;
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          throw new Error('Clipboard reading unavailable');
+        }
+        const code = await navigator.clipboard.readText();
+        if (!code) {
+          status.textContent = 'Your clipboard has no text to paste.';
+          return;
+        }
+        editor.replaceSelection(code, 'end', '+input');
+        editor.focus();
+        status.textContent = 'Code pasted.';
+      } catch (error) {
+        status.textContent = 'Clipboard access is unavailable. Allow clipboard access in your browser, or touch and hold in the editor and choose Paste.';
+      } finally {
+        this.disabled = false;
+      }
+    });
 
     // Copy Code Button with Toast
     document.getElementById('copyButton').addEventListener('click', function() {
