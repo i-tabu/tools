@@ -2,6 +2,10 @@
 
 Changes included in this version of i-tabu Tools. Dates below are commit dates; deployment timing may differ.
 
+## 2026-11-30
+
+- Add a mobile-friendly Paste Code button beside Copy Code in the HTML editor, with clipboard feedback and wrapping toolbar spacing.
+
 ## 2026-11-17
 
 - Add repository agent instructions requiring a changelog entry for every change.
