@@ -13,7 +13,7 @@
   fetch(manifest, { cache: 'no-store', signal: controller.signal })
     .then(response => { if (!response.ok) throw new Error('Version unavailable'); return response.json(); })
     .then(({ version }) => {
-      if (!/^[a-f0-9]{16}$/.test(version) || version === '2540cfe730f382e2') return;
+      if (!/^[a-f0-9]{16}$/.test(version) || version === 'f9aa248a9e1c3e0a') return;
       const url = new URL(location.href);
       if (url.searchParams.get('v') === version) return;
       url.searchParams.set('v', version);
@@ -63,6 +63,14 @@
     }
     .recording-entry p {
       margin: 0;
+    }
+    .recording-entry audio::-webkit-media-controls-play-button {
+      background-color: #cfe2ff;
+      border-radius: 50%;
+      transform: scale(1.2);
+    }
+    .recording-entry audio::-webkit-media-controls-play-button:hover {
+      background-color: #b6d4fe;
     }
   </style>
 </head>
