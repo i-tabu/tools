@@ -14,7 +14,7 @@
   fetch(manifest, { cache: 'no-store', signal: controller.signal })
     .then(response => { if (!response.ok) throw new Error('Version unavailable'); return response.json(); })
     .then(({ version }) => {
-      if (!/^[a-f0-9]{16}$/.test(version) || version === 'a71bc367a4d4d443') return;
+      if (!/^[a-f0-9]{16}$/.test(version) || version === 'f9aa248a9e1c3e0a') return;
       const url = new URL(location.href);
       if (url.searchParams.get('v') === version) return;
       url.searchParams.set('v', version);
