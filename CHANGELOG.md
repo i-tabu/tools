@@ -2,6 +2,10 @@
 
 Changes included in this version of i-tabu Tools. Dates below are commit dates; deployment timing may differ.
 
+## 2026-12-05
+
+- Add a standalone Video Recorder for webcam clips with optional microphone audio, local playback, and downloads.
+
 ## 2026-12-02
 
 - Replace the Symbo Screen Recorder privacy policy’s placeholder email with a link to the Symbolist Technology contact form.
