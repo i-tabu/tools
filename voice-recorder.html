@@ -13,7 +13,7 @@
   fetch(manifest, { cache: 'no-store', signal: controller.signal })
     .then(response => { if (!response.ok) throw new Error('Version unavailable'); return response.json(); })
     .then(({ version }) => {
-      if (!/^[a-f0-9]{16}$/.test(version) || version === 'b00ae12632228391') return;
+      if (!/^[a-f0-9]{16}$/.test(version) || version === 'a71bc367a4d4d443') return;
       const url = new URL(location.href);
       if (url.searchParams.get('v') === version) return;
       url.searchParams.set('v', version);
@@ -359,8 +359,8 @@
           };
 
           recordingEntry.appendChild(dateTimeLabel);
-          recordingEntry.appendChild(audio);
           recordingEntry.appendChild(playbackButton);
+          recordingEntry.appendChild(audio);
           recordingEntry.appendChild(downloadButton);
           recordingEntry.appendChild(deleteButton);
           recordingEntry.appendChild(driveButton);

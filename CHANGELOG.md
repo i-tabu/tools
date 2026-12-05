@@ -4,7 +4,7 @@ Changes included in this version of i-tabu Tools. Dates below are commit dates; 
 
 ## 2026-12-05
 
-- Add a prominent Play/Pause button alongside the Voice Recorder’s other recording actions.
+- Add a prominent Play/Pause button to the left of each Voice Recorder audio player.
 
 ## 2026-12-02
 
