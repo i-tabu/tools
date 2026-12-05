@@ -2,6 +2,10 @@
 
 Changes included in this version of i-tabu Tools. Dates below are commit dates; deployment timing may differ.
 
+## 2026-12-05
+
+- Explain clipboard permission when pasting in the HTML editor and offer a plain paste box when browser access is blocked or unavailable.
+
 ## 2026-12-02
 
 - Replace the Symbo Screen Recorder privacy policy’s placeholder email with a link to the Symbolist Technology contact form.

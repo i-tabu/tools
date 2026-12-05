@@ -13,7 +13,7 @@
   fetch(manifest, { cache: 'no-store', signal: controller.signal })
     .then(response => { if (!response.ok) throw new Error('Version unavailable'); return response.json(); })
     .then(({ version }) => {
-      if (!/^[a-f0-9]{16}$/.test(version) || version === '2540cfe730f382e2') return;
+      if (!/^[a-f0-9]{16}$/.test(version) || version === '777f3aadea7ca50d') return;
       const url = new URL(location.href);
       if (url.searchParams.get('v') === version) return;
       url.searchParams.set('v', version);
@@ -105,6 +105,13 @@
     <button id="darkModeButton" class="btn btn-light px-4 py-2">Toggle Dark Mode</button>
   </div>
   <p id="pasteStatus" class="text-center" role="status" aria-live="polite"></p>
+  <div id="manualPaste" class="mb-4" hidden>
+    <label for="manualPasteInput" class="form-label">Paste code here</label>
+    <p id="manualPasteHelp">Allow clipboard access in your browser's site settings, then tap Paste Code again. Or touch and hold in this box and choose Paste (Ctrl+V / Command+V on a keyboard), then tap Insert Code.</p>
+    <textarea id="manualPasteInput" class="form-control mb-2" rows="6" aria-describedby="manualPasteHelp" spellcheck="false"></textarea>
+    <button id="insertPasteButton" type="button" class="btn btn-primary">Insert Code</button>
+    <button id="cancelPasteButton" type="button" class="btn btn-secondary">Cancel</button>
+  </div>
 
   <div class="row g-4" id="editorPreviewRow">
     <!-- Left Pane -->
@@ -232,24 +239,51 @@
     });
 
 
+    function insertPastedCode(code) {
+      editor.replaceSelection(code, 'end', '+input');
+      document.getElementById('manualPasteInput').value = '';
+      document.getElementById('manualPaste').hidden = true;
+      editor.focus();
+      document.getElementById('pasteStatus').textContent = 'Code pasted.';
+    }
+
+    document.getElementById('insertPasteButton').addEventListener('click', function() {
+      const input = document.getElementById('manualPasteInput');
+      if (!input.value) {
+        document.getElementById('pasteStatus').textContent = 'Paste some code into the box first.';
+        input.focus();
+        return;
+      }
+      insertPastedCode(input.value);
+    });
+
+    document.getElementById('cancelPasteButton').addEventListener('click', function() {
+      document.getElementById('manualPasteInput').value = '';
+      document.getElementById('manualPaste').hidden = true;
+      document.getElementById('pasteStatus').textContent = '';
+      document.getElementById('pasteButton').focus();
+    });
+
     document.getElementById('pasteButton').addEventListener('click', async function() {
       const status = document.getElementById('pasteStatus');
-      status.textContent = '';
+      status.textContent = 'Allow clipboard access or choose Paste if your browser asks.';
       this.disabled = true;
       try {
         if (!navigator.clipboard || !navigator.clipboard.readText) {
           throw new Error('Clipboard reading unavailable');
         }
+        // Read directly during the tap so browsers can show their native permission prompt.
+        // Do not await a Permissions API query first: Safari needs user activation here.
         const code = await navigator.clipboard.readText();
         if (!code) {
           status.textContent = 'Your clipboard has no text to paste.';
           return;
         }
-        editor.replaceSelection(code, 'end', '+input');
-        editor.focus();
-        status.textContent = 'Code pasted.';
+        insertPastedCode(code);
       } catch (error) {
-        status.textContent = 'Clipboard access is unavailable. Allow clipboard access in your browser, or touch and hold in the editor and choose Paste.';
+        status.textContent = 'Clipboard access was not allowed or is unavailable. If you previously blocked it, enable Clipboard in your browser\'s site settings. You can also use the paste box below.';
+        document.getElementById('manualPaste').hidden = false;
+        document.getElementById('manualPasteInput').focus();
       } finally {
         this.disabled = false;
       }
