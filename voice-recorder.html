@@ -13,7 +13,7 @@
   fetch(manifest, { cache: 'no-store', signal: controller.signal })
     .then(response => { if (!response.ok) throw new Error('Version unavailable'); return response.json(); })
     .then(({ version }) => {
-      if (!/^[a-f0-9]{16}$/.test(version) || version === '2540cfe730f382e2') return;
+      if (!/^[a-f0-9]{16}$/.test(version) || version === 'b00ae12632228391') return;
       const url = new URL(location.href);
       if (url.searchParams.get('v') === version) return;
       url.searchParams.set('v', version);
@@ -60,6 +60,9 @@
       gap: 15px;
       margin-bottom: 20px;
       flex-wrap: wrap;
+    }
+    .recording-playback-button {
+      min-width: 4.5rem;
     }
     .recording-entry p {
       margin: 0;
@@ -232,6 +235,29 @@
           audio.controls = true;
           audio.src = audioUrl;
 
+          const playbackButton = document.createElement('button');
+          playbackButton.type = 'button';
+          playbackButton.className = 'btn btn-sm btn-primary recording-playback-button';
+          playbackButton.textContent = 'Play';
+          playbackButton.onclick = async () => {
+            if (!audio.paused && !audio.ended) {
+              audio.pause();
+              return;
+            }
+            try {
+              await audio.play();
+            } catch (error) {
+              console.error('Playback failed', error);
+            }
+          };
+
+          const updatePlaybackButton = () => {
+            playbackButton.textContent = audio.paused || audio.ended ? 'Play' : 'Pause';
+          };
+          audio.addEventListener('play', updatePlaybackButton);
+          audio.addEventListener('pause', updatePlaybackButton);
+          audio.addEventListener('ended', updatePlaybackButton);
+
           const downloadButton = document.createElement('a');
           downloadButton.className = 'btn btn-sm btn-outline-primary';
           downloadButton.textContent = 'Download';
@@ -241,7 +267,10 @@
           const deleteButton = document.createElement('button');
           deleteButton.className = 'btn btn-sm btn-outline-danger';
           deleteButton.textContent = 'Delete';
-          deleteButton.onclick = () => recordingEntry.remove();
+          deleteButton.onclick = () => {
+            audio.pause();
+            recordingEntry.remove();
+          };
 
           const driveButton = document.createElement('button');
           driveButton.className = 'btn btn-sm btn-outline-warning';
@@ -331,6 +360,7 @@
 
           recordingEntry.appendChild(dateTimeLabel);
           recordingEntry.appendChild(audio);
+          recordingEntry.appendChild(playbackButton);
           recordingEntry.appendChild(downloadButton);
           recordingEntry.appendChild(deleteButton);
           recordingEntry.appendChild(driveButton);
