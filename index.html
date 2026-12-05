@@ -14,7 +14,7 @@
   fetch(manifest, { cache: 'no-store', signal: controller.signal })
     .then(response => { if (!response.ok) throw new Error('Version unavailable'); return response.json(); })
     .then(({ version }) => {
-      if (!/^[a-f0-9]{16}$/.test(version) || version === '2540cfe730f382e2') return;
+      if (!/^[a-f0-9]{16}$/.test(version) || version === '834b6000db996f2e') return;
       const url = new URL(location.href);
       if (url.searchParams.get('v') === version) return;
       url.searchParams.set('v', version);
@@ -198,6 +198,16 @@
           </div>
         </div>
       </div>  <!-- ./col -->
+
+      <div class="col-md-4 col-sm-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title">Video Recorder</h5>
+            <p class="card-text">Record webcam video with optional audio, then play it back or download it.</p>
+            <a href="video-recorder.html" class="btn btn-primary" target="_blank">Visit Tool</a>
+          </div>
+        </div>
+      </div>
 
       <div class="col-md-4 col-sm-6">
         <div class="card h-100">
