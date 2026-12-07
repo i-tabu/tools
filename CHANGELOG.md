@@ -2,9 +2,16 @@
 
 Changes included in this version of i-tabu Tools. Dates below are commit dates; deployment timing may differ.
 
+## 2026-12-07
+
+- Explain clipboard permission in the HTML editor and offer a paste box when clipboard access is denied or unavailable.
+
+- Remove the generated cache-version script, manifest, page reload checks, asset version stamps, and CI check to prevent recurring PR conflicts.
+- Record that pull requests should be submitted as ready for review unless a draft is explicitly requested.
+
 ## 2026-12-05
 
-- Explain clipboard permission when pasting in the HTML editor and offer a plain paste box when browser access is blocked or unavailable.
+- Enlarge and highlight the Voice Recorder’s native play and pause icons in browsers that support styling the player controls.
 
 ## 2026-12-02
 
