@@ -4,6 +4,8 @@ Changes included in this version of i-tabu Tools. Dates below are commit dates; 
 
 ## 2026-12-07
 
+- Add a standalone Video Recorder for webcam clips with optional microphone audio, playback, and downloads.
+
 - Explain clipboard permission in the HTML editor and offer a paste box when clipboard access is denied or unavailable.
 
 - Remove the generated cache-version script, manifest, page reload checks, asset version stamps, and CI check to prevent recurring PR conflicts.

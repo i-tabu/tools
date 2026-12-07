@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Recorder | Tabu's Tools</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f8f9fa; }
+    main { max-width: 760px !important; }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #212529;
+    }
+    video[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main class="container py-4 py-sm-5">
+    <a href="./">← All tools</a>
+    <h1 class="mt-3">Video Recorder</h1>
+    <p class="text-secondary">Record with your camera. Clips stay in this tab until you download them or close the page.</p>
+
+    <section class="card shadow-sm" aria-label="Camera recorder">
+      <div class="card-body">
+        <video id="preview" class="rounded mb-3" aria-label="Live camera preview" autoplay muted playsinline hidden></video>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <button id="start" class="btn btn-primary" type="button">Start Recording</button>
+          <button id="stop" class="btn btn-danger" type="button" disabled>Stop Recording</button>
+          <label class="form-check">
+            <input id="microphone" class="form-check-input" type="checkbox" checked>
+            Include microphone
+          </label>
+        </div>
+        <p id="status" class="mt-3 mb-0" role="status">Ready to record.</p>
+      </div>
+    </section>
+
+    <section id="recordings" class="mt-4" aria-labelledby="recordings-title" hidden>
+      <h2 id="recordings-title" class="h4">Recordings</h2>
+      <div id="clips" class="d-grid gap-3"></div>
+    </section>
+  </main>
+
+  <script>
+    const start = document.getElementById('start');
+    const stop = document.getElementById('stop');
+    const microphone = document.getElementById('microphone');
+    const preview = document.getElementById('preview');
+    const status = document.getElementById('status');
+    const recordings = document.getElementById('recordings');
+    const clips = document.getElementById('clips');
+    const clipUrls = new Set();
+    let activeRecording;
+    let clipCount = 0;
+
+    function releaseCamera(stream) {
+      stream?.getTracks().forEach(track => track.stop());
+      preview.srcObject = null;
+      preview.hidden = true;
+    }
+
+    function finish(message) {
+      releaseCamera(activeRecording?.stream);
+      activeRecording = null;
+      start.disabled = false;
+      microphone.disabled = false;
+      stop.disabled = true;
+      status.textContent = message;
+    }
+
+    function addClip(chunks, mimeType) {
+      const blob = new Blob(chunks, { type: chunks[0].type || mimeType });
+      const url = URL.createObjectURL(blob);
+      clipUrls.add(url);
+
+      const clip = document.createElement('article');
+      clip.className = 'card card-body shadow-sm';
+      const title = document.createElement('h3');
+      title.className = 'h6';
+      title.textContent = 'Recording ' + ++clipCount;
+      const player = document.createElement('video');
+      player.className = 'rounded';
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = 'metadata';
+      player.src = url;
+      player.setAttribute('aria-label', title.textContent);
+
+      const actions = document.createElement('div');
+      actions.className = 'd-flex flex-wrap gap-2 mt-3';
+      const download = document.createElement('a');
+      download.className = 'btn btn-outline-primary';
+      download.href = url;
+      const extension = blob.type.startsWith('video/mp4') ? 'mp4' : 'webm';
+      download.download = 'video-recording-' + clipCount + '.' + extension;
+      download.textContent = 'Download';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-outline-secondary';
+      remove.textContent = 'Delete';
+      remove.addEventListener('click', () => {
+        clip.remove();
+        URL.revokeObjectURL(url);
+        clipUrls.delete(url);
+        recordings.hidden = clips.childElementCount === 0;
+        (clips.querySelector('a') || start).focus();
+      });
+
+      actions.append(download, remove);
+      clip.append(title, player, actions);
+      clips.prepend(clip);
+      recordings.hidden = false;
+    }
+
+    function cameraError(error) {
+      switch (error.name) {
+        case 'NotAllowedError':
+          return 'Camera or microphone access was denied. Check your browser permissions and try again.';
+        case 'NotFoundError':
+          return 'A camera or microphone was not found. Connect the device or try turning off the microphone.';
+        case 'NotReadableError':
+          return 'The camera or microphone could not be opened. Close other apps using it and try again.';
+        default:
+          return 'Recording could not start. Check your camera and try again.';
+      }
+    }
+
+    start.addEventListener('click', async () => {
+      const recording = {};
+      activeRecording = recording;
+      start.disabled = true;
+      microphone.disabled = true;
+      status.textContent = 'Waiting for camera access…';
+
+      try {
+        recording.stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: microphone.checked
+        });
+        if (activeRecording !== recording) {
+          recording.stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+
+        const recorder = new MediaRecorder(recording.stream);
+        recording.recorder = recorder;
+        const chunks = [];
+        recorder.addEventListener('dataavailable', event => {
+          if (event.data.size) chunks.push(event.data);
+        });
+        recorder.addEventListener('error', () => {
+          if (activeRecording === recording) finish('Recording failed. Please try again.');
+        });
+        recorder.addEventListener('stop', () => {
+          if (activeRecording !== recording) return;
+          if (chunks.length) addClip(chunks, recorder.mimeType);
+          finish(chunks.length ? 'Recording ready to play or download.' : 'No video was captured. Please try again.');
+        });
+
+        preview.srcObject = recording.stream;
+        preview.hidden = false;
+        recorder.start();
+        stop.disabled = false;
+        status.textContent = 'Recording…';
+      } catch (error) {
+        if (activeRecording === recording) finish(cameraError(error));
+      }
+    });
+
+    stop.addEventListener('click', () => {
+      const recorder = activeRecording?.recorder;
+      if (recorder?.state === 'recording') {
+        stop.disabled = true;
+        status.textContent = 'Finishing recording…';
+        recorder.stop();
+      }
+    });
+
+    window.addEventListener('pagehide', event => {
+      if (activeRecording) finish('Ready to record.');
+      if (!event.persisted) clipUrls.forEach(url => URL.revokeObjectURL(url));
+    });
+
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      start.disabled = true;
+      microphone.disabled = true;
+      status.textContent = 'Video recording needs a supported browser and a secure connection (HTTPS or localhost).';
+    }
+  </script>
+</body>
+</html>
