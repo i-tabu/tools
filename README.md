@@ -37,6 +37,6 @@ QR generation uses the vendored MIT-licensed qrcode-generator 1.4.4 library by K
 
 ## Updating the site
 
-Update `CHANGELOG.md` for every change, then run `python3 scripts/update_cache.py` and commit its generated changes. Run `python3 scripts/update_cache.py --check` to verify that the release manifest, page stamps, and local asset URLs match the current repository contents. CI performs the same check.
+Update `CHANGELOG.md` for every change and verify the affected tools before submitting a pull request. Open pull requests as ready for review unless a draft is explicitly requested.
 
-On page load, the inline version check fetches `site-version.json` without browser caching and with a unique request URL. A newer release redirects once to a versioned page URL, preserving other query parameters and the fragment. Local scripts and styles use versioned URLs too. The check fails silently when offline and does not reload tools while you are editing them. Existing visitors may need one hard refresh after this mechanism is first deployed; subsequent releases are detected on page load. GitHub Pages deployment/CDN propagation must finish before any new release can appear.
+Pages and local assets use ordinary URLs without generated cache versions. GitHub Pages deployment/CDN propagation must finish before changes appear. If a browser still shows an older page or asset, refresh it or clear the site's cached files.
