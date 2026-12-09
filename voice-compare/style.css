@@ -1,0 +1,46 @@
+.spectrogram {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  grid-template-rows: 240px auto;
+  margin-top: 0.75rem;
+}
+
+.spectrogram canvas {
+  width: 100%;
+  height: 100%;
+  background: #101326;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.frequency-axis {
+  position: relative;
+  color: #495057;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.frequency-axis span {
+  position: absolute;
+  right: 0.5rem;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.time-axis {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.25rem;
+}
+
+.level-key {
+  width: 7rem;
+  height: 0.65rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #101326, #452685, #a3337b, #f57b44, #fff3a3);
+}
+
+.playback {
+  min-width: 6rem;
+}
