@@ -2,6 +2,10 @@
 
 Changes included in this version of i-tabu Tools. Dates below are commit dates; deployment timing may differ.
 
+## 2026-12-09
+
+- Add VoiceCompare for comparing a live microphone with a reference recording on matched voice-range spectrograms.
+
 ## 2026-12-07
 
 - Add a standalone Video Recorder for webcam clips with optional microphone audio, playback, and downloads.
