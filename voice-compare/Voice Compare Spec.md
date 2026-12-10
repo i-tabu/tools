@@ -8,10 +8,21 @@ An app to visual compare your voice in real-time with other voice (recorded)
 3. It should not use any js framework, only pure js classes.
 
 **Screens:**
+```
+┌──────────────────────────────────┐ 
+│┌────────────┐    ┌──────────--┐  │ 
+││ Her Voice  │    │Yours Voice │  |
+││ Spectrogram│    │Spectrogram │  |
+││   Upload   │    │  Mic       │  │ 
+││            │    │  (allow)   |  │ 
+│└────────────┘    └──────────--┘  │ 
+│┌───────────────────────────────┐ │ 
+││                               │ │ 
+││   <-5 [Start/Pause] +5>       │ │ 
+│└───────────────────────────────┘ │ 
+└──────────────────────────────────┘
 
-| `┌──────────────────────────────────┐   │┌────────────┐      ┌──────────┐  │   ││ Her Voice    │      │Yours Voice │  |  ││ Spectrogram  │      │Spectrogram │  |  ││   Upload     │      │  Mic       │  │   ││              │      │  (allow)   │  │   │└────────────┘      └──────────┘  │   │┌───────────────────────────────┐ │   ││                                     │ │   ││   <-5 [Start/Pause] +5>             │ │   │└───────────────────────────────┘ │   └──────────────────────────────────┘` |
-| :---- |
-|  |
+```
 
 **Controllers (User calling function):**  
 HerController  
