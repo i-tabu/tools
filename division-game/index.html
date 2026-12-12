@@ -29,14 +29,14 @@ small{display:block;margin-top:16px;color:#596481}
 <section class="panel" id="welcome">
 <div class="hero" aria-hidden="true">÷</div>
 <h1>Division Quest</h1>
-<p class="muted">Five levels. 25 questions. Become a division champion!</p>
+<p class="muted">Five levels. 10 questions. Become a division champion!</p>
 <form id="startForm"><label for="name">What's your name?</label><input id="name" autocomplete="off" maxlength="50" required placeholder="Enter your name"><button>Let's play!</button></form>
 <small>No timer, no pressure. All questions have whole-number answers.</small>
 </section>
 <section class="panel" id="game" hidden>
 <p id="greeting" class="muted"></p>
 <div class="stats"><div class="stat">Level<strong id="level"></strong></div><div class="stat">Question<strong id="count"></strong></div><div class="stat">Score<strong id="score"></strong></div></div>
-<progress id="progress" max="25" value="0" aria-label="Questions completed"></progress>
+<progress id="progress" max="10" value="0" aria-label="Questions completed"></progress>
 <div class="levels" id="levels" aria-label="Level progress"></div>
 <span class="tag" id="levelName"></span>
 <h2 class="question" id="question"></h2>
@@ -63,7 +63,7 @@ const config=[
  {name:'Double digits',d:[10,19],q:[3,20]},
  {name:'Champion',d:[12,30],q:[21,50]}
 ];
-const total=25, perLevel=5;
+const total=10, perLevel=2;
 let player='',index=0,score=0,current=null,answered=false,seen=new Set();
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function makeQuestion(level){
@@ -80,16 +80,16 @@ function start(){
 }
 function render(){
  const level=Math.floor(index/perLevel);current=makeQuestion(level);answered=false;
- $('level').textContent=(level+1)+' / 5';$('count').textContent=(index+1)+' / 25';$('score').textContent=score+' / 25';
+ $('level').textContent=(level+1)+' / 5';$('count').textContent=(index+1)+' / '+total;$('score').textContent=score+' / '+total;
  $('progress').value=index;$('levelName').textContent=config[level].name;
  $('levels').replaceChildren(...config.map((_,i)=>{const s=document.createElement('span');s.textContent='L'+(i+1);s.className=i<level?'done':i===level?'active':'';if(i===level)s.setAttribute('aria-current','step');return s;}));
  $('question').textContent=current.dividend+' ÷ '+current.divisor+' = ?';
  $('answer').value='';$('answer').disabled=false;$('check').disabled=false;$('next').hidden=true;
  $('feedback').textContent='';$('feedback').className='feedback';$('answer').focus();
 }
-function grade(s){return s===25?'Perfect!':s>=22?'Excellent!':s>=18?'Very good!':s>=13?'Good!':s>=8?'OK — keep practising!':'Keep going — practice makes progress!';}
+function grade(s){return s===total?'Perfect!':s>=9?'Excellent!':s>=8?'Very good!':s>=6?'Good!':s>=4?'OK — keep practising!':'Keep going — practice makes progress!';}
 function finish(){
- show('result');$('resultName').textContent='Well done, '+player+'!';$('remark').textContent=grade(score);$('finalScore').textContent=score+' / 25';$('summary').textContent=(score*4)+'% correct • '+(total-score)+' to practise';$('resultName').focus();
+ show('result');$('resultName').textContent='Well done, '+player+'!';$('remark').textContent=grade(score);$('finalScore').textContent=score+' / '+total;$('summary').textContent=(score/total*100)+'% correct • '+(total-score)+' to practise';$('resultName').focus();
 }
 $('startForm').addEventListener('submit',e=>{e.preventDefault();player=$('name').value.trim();if(!player){$('name').setCustomValidity('Please enter your name.');$('name').reportValidity();return;}start();});
 $('name').addEventListener('input',()=>$('name').setCustomValidity(''));
@@ -97,7 +97,7 @@ $('answerForm').addEventListener('submit',e=>{
  e.preventDefault();if(answered||!$('answer').checkValidity())return;answered=true;
  const correct=Number($('answer').value)===current.quotient;
  if(correct)score++;
- $('score').textContent=score+' / 25';$('progress').value=index+1;
+ $('score').textContent=score+' / '+total;$('progress').value=index+1;
  $('feedback').className='feedback '+(correct?'correct':'wrong');
  $('feedback').textContent=correct?'✓ Correct! Great job.':'Not quite! '+current.dividend+' ÷ '+current.divisor+' = '+current.quotient+'.';
  $('answer').disabled=true;$('check').disabled=true;$('next').hidden=false;
