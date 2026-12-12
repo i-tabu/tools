@@ -2,6 +2,10 @@
 
 Changes included in this version of i-tabu Tools. Dates below are commit dates; deployment timing may differ.
 
+## 2026-12-12
+
+- Add Division Quest, a five-level division game with personalized scoring, feedback and replay.
+
 ## 2026-12-09
 
 - Add VoiceCompare for comparing a live microphone with a reference recording on matched voice-range spectrograms.
