@@ -4,6 +4,8 @@ Changes included in this version of i-tabu Tools. Dates below are commit dates; 
 
 ## 2026-12-12
 
+- Shorten Division Quest to ten questions, two per level.
+
 - Add Division Quest, a five-level division game with personalized scoring, feedback and replay.
 
 ## 2026-12-09
