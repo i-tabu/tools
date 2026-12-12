@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Division Quest | i-Tabu Tools</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eef2ff;color:#24304d;min-height:100vh;padding:24px 16px}
+main{max-width:600px;margin:auto} a{color:#5146aa}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-weight:700}
+.panel{background:white;border-radius:26px;padding:clamp(20px,5vw,40px);box-shadow:0 14px 40px #34437718;border:1px solid #dbe1fa;text-align:center}
+h1,h2,p{margin:0 0 16px} h1{font-size:clamp(32px,7vw,48px);line-height:1.1} .hero{font-size:60px;background:#eae7ff;border-radius:24px;width:100px;margin:0 auto 20px;color:#5244b7;font-weight:800}
+.muted{color:#596481}.tag{display:inline-block;background:#eae7ff;color:#493a9f;border-radius:20px;padding:5px 14px;font-weight:700}
+label{display:block;text-align:left;font-weight:700;margin:20px 0 6px}
+input,button{font:inherit;border-radius:12px;min-height:52px;width:100%} input{border:2px solid #ccd3e7;padding:12px;color:inherit;background:white}
+button{border:0;background:#5949ce;color:white;font-weight:750;padding:12px 16px;cursor:pointer;margin-top:12px} button:hover{background:#4435aa} button:disabled{cursor:default;opacity:.65}
+button.secondary{background:#ecebff;color:#493a9f} :focus-visible{outline:3px solid #ed9c30;outline-offset:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stat{background:#f3f5ff;padding:12px 4px;border-radius:14px;font-size:13px;color:#596481}.stat strong{display:block;font-size:22px;color:#24304d}
+progress{width:100%;height:12px;accent-color:#5949ce}.question{font-size:clamp(32px,8vw,52px);font-weight:800;margin:24px 0 10px;overflow-wrap:anywhere}
+#answer{text-align:center;font-size:26px;font-weight:700}.feedback{min-height:52px;margin-top:14px;font-weight:700}.correct{color:#08764e}.wrong{color:#a64b18}
+.score{font-size:64px;color:#5949ce;font-weight:850;line-height:1.2}.levels{display:flex;gap:5px;justify-content:center;margin:20px 0}.levels span{flex:1;background:#f0effb;border-radius:8px;padding:8px 2px;font-size:12px}.levels .active{background:#5949ce;color:white}.levels .done{background:#d7f5e5;color:#116b45}
+small{display:block;margin-top:16px;color:#596481}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../">← All tools</a><span>DIVISION QUEST</span></header>
+<section class="panel" id="welcome">
+<div class="hero" aria-hidden="true">÷</div>
+<h1>Division Quest</h1>
+<p class="muted">Five levels. 25 questions. Become a division champion!</p>
+<form id="startForm"><label for="name">What's your name?</label><input id="name" autocomplete="off" maxlength="50" required placeholder="Enter your name"><button>Let's play!</button></form>
+<small>No timer, no pressure. All questions have whole-number answers.</small>
+</section>
+<section class="panel" id="game" hidden>
+<p id="greeting" class="muted"></p>
+<div class="stats"><div class="stat">Level<strong id="level"></strong></div><div class="stat">Question<strong id="count"></strong></div><div class="stat">Score<strong id="score"></strong></div></div>
+<progress id="progress" max="25" value="0" aria-label="Questions completed"></progress>
+<div class="levels" id="levels" aria-label="Level progress"></div>
+<span class="tag" id="levelName"></span>
+<h2 class="question" id="question"></h2>
+<form id="answerForm"><label for="answer">Your answer</label><input id="answer" type="number" inputmode="numeric" min="0" step="1" required autocomplete="off" placeholder="?"><button id="check">Check answer</button></form>
+<div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+<button id="next" hidden>Next question →</button>
+</section>
+<section class="panel" id="result" hidden>
+<div class="hero" aria-hidden="true">★</div>
+<h1 id="resultName" tabindex="-1"></h1>
+<p class="tag" id="remark"></p>
+<div class="score" id="finalScore"></div>
+<p id="summary"></p>
+<button id="restart">Play again</button><button class="secondary" id="changePlayer">Change player</button>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const config=[
+ {name:'Warm-up',d:[2,5],q:[1,5]},
+ {name:'Times tables',d:[2,9],q:[2,10]},
+ {name:'Bigger numbers',d:[2,9],q:[11,20]},
+ {name:'Double digits',d:[10,19],q:[3,20]},
+ {name:'Champion',d:[12,30],q:[21,50]}
+];
+const total=25, perLevel=5;
+let player='',index=0,score=0,current=null,answered=false,seen=new Set();
+const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function makeQuestion(level){
+ const {d,q}=config[level]; const choices=[];
+ for(let divisor=d[0];divisor<=d[1];divisor++)for(let quotient=q[0];quotient<=q[1];quotient++){
+ const key=divisor+':'+quotient;
+ if(!seen.has(key))choices.push({divisor,quotient,dividend:divisor*quotient,key});
+ }
+ const selected=choices[rand(0,choices.length-1)];seen.add(selected.key);return selected;
+}
+function show(id){for(const panel of ['welcome','game','result'])$(panel).hidden=panel!==id;}
+function start(){
+ index=0;score=0;seen=new Set();show('game');$('greeting').textContent='You’ve got this, '+player+'!';render();
+}
+function render(){
+ const level=Math.floor(index/perLevel);current=makeQuestion(level);answered=false;
+ $('level').textContent=(level+1)+' / 5';$('count').textContent=(index+1)+' / 25';$('score').textContent=score+' / 25';
+ $('progress').value=index;$('levelName').textContent=config[level].name;
+ $('levels').replaceChildren(...config.map((_,i)=>{const s=document.createElement('span');s.textContent='L'+(i+1);s.className=i<level?'done':i===level?'active':'';if(i===level)s.setAttribute('aria-current','step');return s;}));
+ $('question').textContent=current.dividend+' ÷ '+current.divisor+' = ?';
+ $('answer').value='';$('answer').disabled=false;$('check').disabled=false;$('next').hidden=true;
+ $('feedback').textContent='';$('feedback').className='feedback';$('answer').focus();
+}
+function grade(s){return s===25?'Perfect!':s>=22?'Excellent!':s>=18?'Very good!':s>=13?'Good!':s>=8?'OK — keep practising!':'Keep going — practice makes progress!';}
+function finish(){
+ show('result');$('resultName').textContent='Well done, '+player+'!';$('remark').textContent=grade(score);$('finalScore').textContent=score+' / 25';$('summary').textContent=(score*4)+'% correct • '+(total-score)+' to practise';$('resultName').focus();
+}
+$('startForm').addEventListener('submit',e=>{e.preventDefault();player=$('name').value.trim();if(!player){$('name').setCustomValidity('Please enter your name.');$('name').reportValidity();return;}start();});
+$('name').addEventListener('input',()=>$('name').setCustomValidity(''));
+$('answerForm').addEventListener('submit',e=>{
+ e.preventDefault();if(answered||!$('answer').checkValidity())return;answered=true;
+ const correct=Number($('answer').value)===current.quotient;
+ if(correct)score++;
+ $('score').textContent=score+' / 25';$('progress').value=index+1;
+ $('feedback').className='feedback '+(correct?'correct':'wrong');
+ $('feedback').textContent=correct?'✓ Correct! Great job.':'Not quite! '+current.dividend+' ÷ '+current.divisor+' = '+current.quotient+'.';
+ $('answer').disabled=true;$('check').disabled=true;$('next').hidden=false;
+ $('next').textContent=index===total-1?'See my score →':(index+1)%perLevel===0?'Next level →':'Next question →';$('next').focus();
+});
+$('next').addEventListener('click',()=>{if(!answered)return;index++;if(index===total)finish();else render();});
+$('restart').addEventListener('click',start);
+$('changePlayer').addEventListener('click',()=>{show('welcome');$('name').value='';$('name').focus();});
+</script>
+</body>
+</html>
