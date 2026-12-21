@@ -2,6 +2,10 @@
 
 Changes included in this version of i-tabu Tools. Dates below are commit dates; deployment timing may differ.
 
+## 2026-12-21
+
+- Add optional live microphone monitoring to Voice Recorder. It starts off and can be toggled during recording.
+
 ## 2026-12-12
 
 - Shorten Division Quest to ten questions, two per level.
