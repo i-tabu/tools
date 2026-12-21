@@ -36,7 +36,13 @@
       if (!isPlaying) {
         try {
           audioContext = new (window.AudioContext || window.webkitAudioContext)();
-          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
           source = audioContext.createMediaStreamSource(micStream);
           source.connect(audioContext.destination); // Echo to output
           isPlaying = true;
