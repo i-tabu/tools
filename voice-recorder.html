@@ -57,6 +57,11 @@
   <h1 class="mb-4">Voice Recorder</h1>
   <button id="authButton" class="btn btn-outline-secondary mb-3" disabled>Connect Google Drive</button>
   <button id="recordButton" class="btn btn-primary btn-large">Start Recording</button>
+  <div class="form-check form-switch mt-3">
+    <input class="form-check-input" type="checkbox" role="switch" id="monitoring" autocomplete="off" aria-describedby="monitoringHint">
+    <label class="form-check-label" for="monitoring">Monitor my voice while recording</label>
+  </div>
+  <small id="monitoringHint" class="text-body-secondary">Use headphones to avoid feedback.</small>
   <canvas id="visualizer"></canvas>
   <div id="recordingsList" class="list-group"></div>
 
@@ -67,6 +72,17 @@
     let analyser;
     let dataArray;
     let animationId;
+
+    const monitoring = document.getElementById('monitoring');
+    monitoring.addEventListener('change', () => {
+      if (mediaRecorder?.state !== 'recording') return;
+      if (monitoring.checked) {
+        audioContext.resume();
+        analyser.connect(audioContext.destination);
+      } else {
+        analyser.disconnect();
+      }
+    });
 
     // Google Drive integration
     // OAuth client ID for Google Drive integration
@@ -187,6 +203,7 @@
         draw();
 
         mediaRecorder.start();
+        if (monitoring.checked) analyser.connect(audioContext.destination);
         recordButton.innerText = 'Stop Recording';
         recordButton.classList.remove('btn-primary');
         recordButton.classList.add('btn-danger');
@@ -198,6 +215,10 @@
         });
 
         mediaRecorder.addEventListener('stop', () => {
+          analyser.disconnect();
+          audioContext.close();
+          stream.getTracks().forEach(track => track.stop());
+          recordButton.disabled = false;
           cancelAnimationFrame(animationId);
           visualizer.style.display = 'none';
           const mimeType = mediaRecorder.mimeType;
@@ -332,6 +353,7 @@
         });
 
       } else {
+        recordButton.disabled = true;
         mediaRecorder.stop();
         recordButton.innerText = 'Start Recording';
         recordButton.classList.remove('btn-danger');
