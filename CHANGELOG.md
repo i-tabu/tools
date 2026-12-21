@@ -4,6 +4,7 @@ Changes included in this version of i-tabu Tools. Dates below are commit dates; 
 
 ## 2026-12-21
 
+- Reduce voice dropouts by requesting unprocessed microphone audio and fading monitoring in and out.
 - Add optional live microphone monitoring to Voice Recorder. It starts off and can be toggled during recording.
 
 ## 2026-12-12

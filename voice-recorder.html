@@ -70,18 +70,15 @@
     let audioChunks = [];
     let audioContext;
     let analyser;
+    let monitorGain;
     let dataArray;
     let animationId;
 
     const monitoring = document.getElementById('monitoring');
     monitoring.addEventListener('change', () => {
       if (mediaRecorder?.state !== 'recording') return;
-      if (monitoring.checked) {
-        audioContext.resume();
-        analyser.connect(audioContext.destination);
-      } else {
-        analyser.disconnect();
-      }
+      if (monitoring.checked) audioContext.resume();
+      monitorGain.gain.setTargetAtTime(monitoring.checked ? 1 : 0, audioContext.currentTime, 0.005);
     });
 
     // Google Drive integration
@@ -187,7 +184,15 @@
 
     recordButton.addEventListener('click', async () => {
       if (recordButton.innerText === 'Start Recording') {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Echo cancellation can suppress the monitored voice in the recording.
+        // Keep capture settings stable even when monitoring changes mid-take.
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
         const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/mp4';
         mediaRecorder = new MediaRecorder(stream, { mimeType });
 
@@ -195,6 +200,10 @@
         const source = audioContext.createMediaStreamSource(stream);
         analyser = audioContext.createAnalyser();
         source.connect(analyser);
+        monitorGain = audioContext.createGain();
+        monitorGain.gain.value = monitoring.checked ? 1 : 0;
+        source.connect(monitorGain);
+        monitorGain.connect(audioContext.destination);
         analyser.fftSize = 256;
         const bufferLength = analyser.frequencyBinCount;
         dataArray = new Uint8Array(bufferLength);
@@ -203,7 +212,6 @@
         draw();
 
         mediaRecorder.start();
-        if (monitoring.checked) analyser.connect(audioContext.destination);
         recordButton.innerText = 'Stop Recording';
         recordButton.classList.remove('btn-primary');
         recordButton.classList.add('btn-danger');
@@ -215,7 +223,7 @@
         });
 
         mediaRecorder.addEventListener('stop', () => {
-          analyser.disconnect();
+          monitorGain.disconnect();
           audioContext.close();
           stream.getTracks().forEach(track => track.stop());
           recordButton.disabled = false;
